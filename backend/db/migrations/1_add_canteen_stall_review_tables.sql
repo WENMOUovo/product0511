@@ -108,10 +108,10 @@ CREATE TABLE IF NOT EXISTS "UserPreferences" (
 -- Seed Canteens
 INSERT INTO "Canteens" ("id", "name", "location", "floors", "total_seats", "description")
 VALUES
-  ('canteen-1', '一食堂', '校园中心区', 3, 500, '校园最大食堂，档口种类丰富'),
-  ('canteen-2', '二食堂', '教学楼东侧', 3, 450, '环境安静，教职工专区'),
-  ('canteen-3', '三食堂', '宿舍区南门', 3, 200, '靠近宿舍，早餐丰富'),
-  ('canteen-4', '四食堂', '体育馆北侧', 3, 280, '轻食与夜宵为主，靠近运动场')
+  ('canteen-1', '沁园食堂', '校园中心区', 3, 500, '校园最大食堂，档口种类丰富'),
+  ('canteen-2', '润园食堂', '教学楼东侧', 3, 450, '环境安静，教职工专区'),
+  ('canteen-3', '泽园食堂', '宿舍区南门', 3, 200, '靠近宿舍，早餐丰富'),
+  ('canteen-4', '澄园食堂', '体育馆北侧', 3, 280, '轻食与夜宵为主，靠近运动场')
 ON CONFLICT ("id") DO NOTHING;
 
 -- Seed Stalls

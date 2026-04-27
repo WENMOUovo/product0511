@@ -33,7 +33,7 @@ type FloorDef = { floor: number; zones: ZoneMarker[] };
 const CANTEEN_LAYOUT: { id: string; name: string; shortLabel: string; mapX: number; mapY: number; floors: FloorDef[] }[] = [
   {
     id: 'canteen-1',
-    name: '一食堂',
+    name: '沁园食堂',
     shortLabel: '一',
     mapX: 18,
     mapY: 22,
@@ -59,7 +59,7 @@ const CANTEEN_LAYOUT: { id: string; name: string; shortLabel: string; mapX: numb
   },
   {
     id: 'canteen-2',
-    name: '二食堂',
+    name: '润园食堂',
     shortLabel: '二',
     mapX: 72,
     mapY: 22,
@@ -80,7 +80,7 @@ const CANTEEN_LAYOUT: { id: string; name: string; shortLabel: string; mapX: numb
   },
   {
     id: 'canteen-3',
-    name: '三食堂',
+    name: '泽园食堂',
     shortLabel: '三',
     mapX: 18,
     mapY: 68,
@@ -104,7 +104,7 @@ const CANTEEN_LAYOUT: { id: string; name: string; shortLabel: string; mapX: numb
   },
   {
     id: 'canteen-4',
-    name: '四食堂',
+    name: '澄园食堂',
     shortLabel: '四',
     mapX: 72,
     mapY: 68,
@@ -618,8 +618,8 @@ export default function MapNavigation({ selectedStall, onSelectStall }: Props) {
             <h4 className="font-semibold text-sm text-foreground mb-2">💡 导航小贴士</h4>
             <ul className="space-y-1 text-xs text-muted-foreground">
               <li>• 四座食堂环绕图书馆环路，总览图可快速辨认方位</li>
-              <li>• 二食堂教工餐厅在三楼，注意电梯与楼梯指引</li>
-              <li>• 四食堂二层露台夜间营业较久，适合运动后就餐</li>
+              <li>• 润园食堂教工餐厅在三楼，注意电梯与楼梯指引</li>
+              <li>• 澄园食堂二层露台夜间营业较久，适合运动后就餐</li>
             </ul>
           </div>
         </div>

@@ -190,7 +190,7 @@ export default function StallList({ onSelectStall, preferences, onEditPreference
                   <div className="w-2 h-2 bg-accent rounded-full animate-pulse" />
                   <span className="text-xs font-medium">已定位</span>
                 </div>
-                <span className="text-white/70 text-sm">一食堂 · 一楼</span>
+                <span className="text-white/70 text-sm">沁园食堂 · 一楼</span>
               </div>
               <h1 className="font-bold text-3xl md:text-4xl mb-1" style={{ fontFamily: 'Poppins, sans-serif' }}>今天吃什么？</h1>
               <p className="text-white/80 text-sm">为你找到 <span className="font-semibold text-white">{stalls.length}个</span> 符合偏好的档口</p>
@@ -460,7 +460,7 @@ export default function StallList({ onSelectStall, preferences, onEditPreference
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
-                <h4 className="font-semibold text-sm text-foreground">一食堂人流趋势</h4>
+                <h4 className="font-semibold text-sm text-foreground">沁园食堂人流趋势</h4>
               </div>
               <div className="space-y-2">
                 {[{time:'11:30前',pct:'40%',color:'bg-accent',label:'较少'},{time:'12:00-12:30',pct:'100%',color:'bg-destructive',label:'高峰'},{time:'12:30后',pct:'60%',color:'bg-yellow-400',label:'适中'}].map(r => (
@@ -483,7 +483,7 @@ export default function StallList({ onSelectStall, preferences, onEditPreference
                 <h4 className="font-semibold text-sm text-foreground">教职工优先窗口</h4>
               </div>
               <div className="space-y-2">
-                {[{name:'一食堂 · 教工专区',loc:'二楼东侧 · 独立通道'},{name:'二食堂 · 教工餐厅',loc:'三楼 · 安静环境'}].map(w => (
+                {[{name:'沁园食堂 · 教工专区',loc:'二楼东侧 · 独立通道'},{name:'润园食堂 · 教工餐厅',loc:'三楼 · 安静环境'}].map(w => (
                   <div key={w.name} className="flex items-center gap-2 bg-background rounded-xl p-2.5">
                     <div className="w-2 h-2 bg-accent rounded-full flex-shrink-0" />
                     <div>
@@ -502,7 +502,7 @@ export default function StallList({ onSelectStall, preferences, onEditPreference
                 <h4 className="font-semibold text-sm text-foreground">座位容量参考</h4>
               </div>
               <div className="space-y-2">
-                {[{name:'一食堂一楼',seats:'约320座'},{name:'一食堂二楼',seats:'约180座'},{name:'二食堂',seats:'约450座'}].map(s => (
+                {[{name:'沁园食堂一楼',seats:'约320座'},{name:'沁园食堂二楼',seats:'约180座'},{name:'润园食堂',seats:'约450座'}].map(s => (
                   <div key={s.name} className="flex justify-between items-center">
                     <span className="text-xs text-muted-foreground">{s.name}</span>
                     <span className="text-xs font-semibold text-foreground">{s.seats}</span>
