@@ -175,9 +175,140 @@ export async function saveUserPreferences(data: Partial<UserPreference>): Promis
 }
 
 // ============================================
-// Auth
+// User Favorites
 // ============================================
+export interface FavoriteWithStall {
+  stall: Stall;
+  favoriteId: string;
+  favoritedAt: string;
+}
+
+export async function getUserFavorites(): Promise<ApiResponse<FavoriteWithStall[]>> {
+  const res = await fetch(`${API_BASE_URL}/api/stalls/user/favorites`, { headers: getAuthHeaders() });
+  return res.json() as Promise<ApiResponse<FavoriteWithStall[]>>;
+}
+
+export async function getUserFavoriteIds(): Promise<ApiResponse<string[]>> {
+  const res = await fetch(`${API_BASE_URL}/api/stalls/user/favorites/ids`, { headers: getAuthHeaders() });
+  return res.json() as Promise<ApiResponse<string[]>>;
+}
+
+export async function addFavorite(stallId: string): Promise<ApiResponse<any>> {
+  const res = await fetch(`${API_BASE_URL}/api/stalls/user/favorites/${stallId}`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+  });
+  return res.json() as Promise<ApiResponse<any>>;
+}
+
+export async function removeFavorite(stallId: string): Promise<ApiResponse<null>> {
+  const res = await fetch(`${API_BASE_URL}/api/stalls/user/favorites/${stallId}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+  return res.json() as Promise<ApiResponse<null>>;
+}
+
+// ============================================
+// Admin Photo Management
+// ============================================
+export async function adminGetStallPhotos(stallId: string): Promise<ApiResponse<StallPhoto[]>> {
+  const res = await fetch(`${API_BASE_URL}/api/admin/stalls/${stallId}/photos`, { headers: getAuthHeaders() });
+  return res.json() as Promise<ApiResponse<StallPhoto[]>>;
+}
+
+export async function adminApprovePhoto(photoId: string): Promise<ApiResponse<StallPhoto>> {
+  const res = await fetch(`${API_BASE_URL}/api/admin/stalls/photos/${photoId}/approve`, {
+    method: 'PUT',
+    headers: getAuthHeaders(),
+  });
+  return res.json() as Promise<ApiResponse<StallPhoto>>;
+}
+
+export async function adminDeletePhoto(photoId: string): Promise<ApiResponse<null>> {
+  const res = await fetch(`${API_BASE_URL}/api/admin/stalls/photos/${photoId}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+  return res.json() as Promise<ApiResponse<null>>;
+}
+
+export async function adminUpdatePhoto(photoId: string, data: { caption?: string; photoType?: string; sortOrder?: number }): Promise<ApiResponse<StallPhoto>> {
+  const res = await fetch(`${API_BASE_URL}/api/admin/stalls/photos/${photoId}`, {
+    method: 'PUT',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+  return res.json() as Promise<ApiResponse<StallPhoto>>;
+}
 export async function getCurrentUser(): Promise<ApiResponse<User>> {
   const res = await fetch(`${API_BASE_URL}/api/auth/me`, { headers: getAuthHeaders() });
   return res.json() as Promise<ApiResponse<User>>;
 }
+
+// ============================================
+// Admin API
+// ============================================
+
+// User Management
+export async function adminGetAllUsers(): Promise<ApiResponse<User[]>> {
+  const res = await fetch(`${API_BASE_URL}/api/admin/users`, { headers: getAuthHeaders() });
+  return res.json() as Promise<ApiResponse<User[]>>;
+}
+
+export async function adminGetUserById(id: string): Promise<ApiResponse<User>> {
+  const res = await fetch(`${API_BASE_URL}/api/admin/users/${id}`, { headers: getAuthHeaders() });
+  return res.json() as Promise<ApiResponse<User>>;
+}
+
+export async function adminUpdateUser(id: string, data: Partial<User>): Promise<ApiResponse<User>> {
+  const res = await fetch(`${API_BASE_URL}/api/admin/users/${id}`, {
+    method: 'PUT',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+  return res.json() as Promise<ApiResponse<User>>;
+}
+
+export async function adminDeleteUser(id: string): Promise<ApiResponse<null>> {
+  const res = await fetch(`${API_BASE_URL}/api/admin/users/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+  return res.json() as Promise<ApiResponse<null>>;
+}
+
+// Stall Management
+export async function adminGetAllStalls(): Promise<ApiResponse<Stall[]>> {
+  const res = await fetch(`${API_BASE_URL}/api/admin/stalls`, { headers: getAuthHeaders() });
+  return res.json() as Promise<ApiResponse<Stall[]>>;
+}
+
+export async function adminGetStallById(id: string): Promise<ApiResponse<Stall>> {
+  const res = await fetch(`${API_BASE_URL}/api/admin/stalls/${id}`, { headers: getAuthHeaders() });
+  return res.json() as Promise<ApiResponse<Stall>>;
+}
+
+export async function adminCreateStall(data: Partial<Stall>): Promise<ApiResponse<Stall>> {
+  const res = await fetch(`${API_BASE_URL}/api/admin/stalls`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+  return res.json() as Promise<ApiResponse<Stall>>;
+}
+
+export async function adminUpdateStall(id: string, data: Partial<Stall>): Promise<ApiResponse<Stall>> {
+  const res = await fetch(`${API_BASE_URL}/api/admin/stalls/${id}`, {
+    method: 'PUT',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+  return res.json() as Promise<ApiResponse<Stall>>;
+}
+
+export async function adminGetAllCanteens(): Promise<ApiResponse<Canteen[]>> {
+  const res = await fetch(`${API_BASE_URL}/api/admin/canteens`, { headers: getAuthHeaders() });
+  return res.json() as Promise<ApiResponse<Canteen[]>>;
+}
+

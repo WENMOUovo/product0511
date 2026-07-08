@@ -8,37 +8,40 @@ import PreferenceSettings from '@/components/custom/PreferenceSettings';
 import MapNavigation from '@/components/custom/MapNavigation';
 import MyReviews from '@/components/custom/MyReviews';
 import OwnerDashboard from '@/components/custom/OwnerDashboard';
+import AdminPhotoManagement from '@/components/custom/AdminPhotoManagement';
+import Favorites from '@/components/custom/Favorites';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Stall, UserPreference, AppView } from '@/types';
 import * as api from '@/lib/api';
 
-const NAV_ITEMS: { view: AppView; label: string; icon: string }[] = [
+const NAV_ITEMS: { view: AppView; label: string; icon: string; adminOnly?: boolean }[] = [
   { view: 'home', label: '首页', icon: '🏠' },
   { view: 'map', label: '地图导航', icon: '🗺️' },
+  { view: 'favorites', label: '我的收藏', icon: '❤️' },
   { view: 'reviews', label: '我的评价', icon: '📝' },
-  { view: 'preferences', label: '偏好设置', icon: '❤️' },
+  { view: 'preferences', label: '偏好设置', icon: '⚙️' },
   { view: 'owner', label: '经营者', icon: '🏪' },
+  { view: 'admin-photos', label: '照片管理', icon: '📸', adminOnly: true },
 ];
 
 export default function Index() {
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, logout, user } = useAuth();
   const navigate = useNavigate();
   const [currentView, setCurrentView] = useState<AppView>('home');
   const [selectedStall, setSelectedStall] = useState<Stall | null>(null);
   const [preferences, setPreferences] = useState<UserPreference | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [userInfo, setUserInfo] = useState<{ name: string; email: string } | null>(null);
 
   useEffect(() => {
     if (isAuthenticated) {
-      api.getCurrentUser().then(r => {
-        if (r.success) setUserInfo({ name: r.data.name, email: r.data.email });
-      });
       api.getUserPreferences().then(r => {
         if (r.success && r.data) setPreferences(r.data);
       });
     }
   }, [isAuthenticated]);
+
+  const isAdmin = user?.role === 'admin';
+  const visibleNavItems = NAV_ITEMS.filter(item => !item.adminOnly || isAdmin);
 
   const handleSelectStall = (stall: Stall) => {
     setSelectedStall(stall);
@@ -91,7 +94,7 @@ export default function Index() {
 
             {/* Desktop Nav */}
             <div className="hidden md:flex items-center gap-1 bg-background rounded-full px-1 py-1">
-              {NAV_ITEMS.map(item => (
+              {visibleNavItems.map(item => (
                 <button
                   key={item.view}
                   onClick={() => handleNavClick(item.view)}
@@ -110,12 +113,21 @@ export default function Index() {
             <div className="flex items-center gap-3">
               {isAuthenticated ? (
                 <>
-                  <div
-                    className="w-8 h-8 rounded-full bg-gradient-to-br from-secondary to-primary flex items-center justify-center text-white text-sm font-semibold cursor-pointer"
-                    title={userInfo?.name || '用户'}
+                  {isAdmin && (
+                    <button
+                      onClick={() => navigate('/admin')}
+                      className="hidden md:block bg-primary/10 text-primary text-xs font-semibold px-3 py-1.5 rounded-full hover:bg-primary/20 transition-colors"
+                    >
+                      管理后台
+                    </button>
+                  )}
+                  <button
+                    onClick={() => navigate('/profile')}
+                    className="w-8 h-8 rounded-full bg-gradient-to-br from-secondary to-primary flex items-center justify-center text-white text-sm font-semibold cursor-pointer hover:opacity-90 transition-opacity"
+                    title={user?.name || '用户'}
                   >
-                    {(userInfo?.name || '用')[0]}
-                  </div>
+                    {(user?.name || '用')[0]}
+                  </button>
                   <button
                     onClick={handleLogout}
                     className="hidden md:block text-xs text-muted-foreground hover:text-foreground transition-colors"
@@ -152,7 +164,7 @@ export default function Index() {
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-border bg-card">
             <div className="px-4 py-3 space-y-1">
-              {NAV_ITEMS.map(item => (
+              {visibleNavItems.map(item => (
                 <button
                   key={item.view}
                   onClick={() => handleNavClick(item.view)}
@@ -167,13 +179,31 @@ export default function Index() {
                 </button>
               ))}
               {isAuthenticated ? (
-                <button
-                  onClick={handleLogout}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:bg-background transition-all"
-                >
-                  <span>🚪</span>
-                  退出登录
-                </button>
+                <>
+                  <button
+                    onClick={() => { navigate('/profile'); setMobileMenuOpen(false); }}
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-foreground hover:bg-background transition-all"
+                  >
+                    <span>👤</span>
+                    个人主页
+                  </button>
+                  {isAdmin && (
+                    <button
+                      onClick={() => { navigate('/admin'); setMobileMenuOpen(false); }}
+                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium bg-primary/10 text-primary"
+                    >
+                      <span>🛠️</span>
+                      管理后台
+                    </button>
+                  )}
+                  <button
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:bg-background transition-all"
+                  >
+                    <span>🚪</span>
+                    退出登录
+                  </button>
+                </>
               ) : (
                 <button
                   onClick={() => { navigate('/login'); setMobileMenuOpen(false); }}
@@ -235,6 +265,14 @@ export default function Index() {
             onViewStall={(stall) => handleSelectStall(stall)}
           />
         )}
+
+        {currentView === 'admin-photos' && (
+          <AdminPhotoManagement />
+        )}
+
+        {currentView === 'favorites' && (
+          <Favorites onSelectStall={handleSelectStall} />
+        )}
       </main>
 
       {/* Footer */}
@@ -255,7 +293,7 @@ export default function Index() {
             <div>
               <h5 className="font-semibold text-sm mb-3">功能导航</h5>
               <ul className="space-y-2 text-sm text-white/60">
-                {NAV_ITEMS.map(item => (
+                {visibleNavItems.map(item => (
                   <li key={item.view}>
                     <button onClick={() => handleNavClick(item.view)} className="hover:text-white transition-colors">{item.label}</button>
                   </li>

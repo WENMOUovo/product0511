@@ -3,9 +3,13 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import Index from './pages/Index';
 import Login from './components/custom/Login';
 import Signup from './components/custom/Signup';
+import AdminDashboard from './components/custom/AdminDashboard';
+import AdminPhotoManagement from './components/custom/AdminPhotoManagement';
+import Profile from './components/custom/Profile';
 
 const AppRoutes = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const isAdmin = user?.role === 'admin';
 
   if (isAuthenticated === null) {
     return (
@@ -31,6 +35,18 @@ const AppRoutes = () => {
       <Route
         path="/signup"
         element={isAuthenticated ? <Navigate to="/" replace /> : <Signup />}
+      />
+      <Route
+        path="/admin"
+        element={isAdmin ? <AdminDashboard /> : <Navigate to="/" replace />}
+      />
+      <Route
+        path="/profile"
+        element={isAuthenticated ? <Profile /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/admin/photos"
+        element={isAdmin ? <AdminPhotoManagement /> : <Navigate to="/" replace />}
       />
       <Route
         path="/"

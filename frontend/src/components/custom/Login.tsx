@@ -34,7 +34,7 @@ const Login = () => {
       });
       const data = await res.json();
       if (data.success && data.data?.token) {
-        login(data.data.token);
+        login(data.data.token, data.data.user);
         toast.success('登录成功', { description: `欢迎回来！` });
         navigate('/', { replace: true });
       } else {
@@ -101,6 +101,19 @@ const Login = () => {
               className="w-full bg-primary text-primary-foreground font-semibold py-3 rounded-xl hover:opacity-90 transition-all duration-200 shadow-md disabled:opacity-60 disabled:cursor-not-allowed mt-2"
             >
               {loading ? '登录中...' : '登录'}
+            </button>
+            
+            {/* 快速登录按钮 */}
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('admin@campus.edu');
+                setPassword('Admin123!');
+              }}
+              disabled={loading}
+              className="w-full bg-primary/10 text-primary font-semibold py-3 rounded-xl hover:bg-primary/20 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed mt-2"
+            >
+              👤 快速登录管理员
             </button>
           </form>
 

@@ -6,30 +6,34 @@ import {
   ReactNode,
 } from 'react';
 
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+}
+
 interface AuthContextType {
   isAuthenticated: boolean | null;
+  user: User | null;
   setIsAuthenticated: (value: boolean) => void;
-  login: (token: string) => void;
+  login: (token: string, user?: User) => void;
   logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  // Initialize state directly from localStorage during render (lazy initialization)
-  // This avoids synchronous setState in useEffect which causes cascading renders
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(() => {
     const token = localStorage.getItem('token');
-    // If no token, we know user is not authenticated
-    // If token exists, return null (checking state) to verify with backend
     return token ? null : false;
   });
+  const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
     const checkAuth = async () => {
       const token = localStorage.getItem('token');
       if (!token) {
-        // Already handled in initial state
         return;
       }
       try {
@@ -39,31 +43,37 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           },
         });
         const data = await response.json();
-        setIsAuthenticated(data.success);
-        if (!data.success) {
+        if (data.success && data.data?.user) {
+          setUser(data.data.user);
+          setIsAuthenticated(true);
+        } else {
+          setIsAuthenticated(false);
           localStorage.removeItem('token');
         }
       } catch (error) {
         setIsAuthenticated(false);
+        setUser(null);
         localStorage.removeItem('token');
       }
     };
     checkAuth();
   }, []);
 
-  const login = (token: string) => {
+  const login = (token: string, userData?: User) => {
     localStorage.setItem('token', token);
+    if (userData) setUser(userData);
     setIsAuthenticated(true);
   };
 
   const logout = () => {
     localStorage.removeItem('token');
+    setUser(null);
     setIsAuthenticated(false);
   };
 
   return (
     <AuthContext.Provider
-      value={{ isAuthenticated, setIsAuthenticated, login, logout }}
+      value={{ isAuthenticated, user, setIsAuthenticated, login, logout }}
     >
       {children}
     </AuthContext.Provider>

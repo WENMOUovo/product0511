@@ -53,27 +53,62 @@ export default function StallDetail({ stall, onBack, onNavigate }: Props) {
   const [reviewTags, setReviewTags] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState<'info' | 'reviews' | 'photos'>('info');
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [favoriteLoading, setFavoriteLoading] = useState(false);
 
   useEffect(() => {
     api.getStallPhotos(stall.id).then(r => { if (r.success) setPhotos(r.data); });
     api.getSignatureDishes(stall.id).then(r => { if (r.success) setDishes(r.data); });
     api.getStallReviews(stall.id, reviewSort).then(r => { if (r.success) setReviews(r.data); });
-  }, [stall.id]);
+    if (isAuthenticated) {
+      api.getUserFavoriteIds().then(r => { if (r.success) setIsFavorite(r.data.includes(stall.id)); });
+    }
+  }, [stall.id, isAuthenticated]);
 
   useEffect(() => {
     api.getStallReviews(stall.id, reviewSort).then(r => { if (r.success) setReviews(r.data); });
   }, [reviewSort]);
 
   const handleLikeReview = async (reviewId: string) => {
-    if (!isAuthenticated) { toast.error('请先登录'); return; }
+    if (isAuthenticated !== true) { toast.error('请先登录'); return; }
     const res = await api.likeReview(reviewId);
     if (res.success) {
       setReviews(prev => prev.map(r => r.review.id === reviewId ? { ...r, review: res.data } : r));
     }
   };
 
+  const handleToggleFavorite = async () => {
+    if (isAuthenticated === false) { toast.error('请先登录'); return; }
+    if (isAuthenticated === null) { toast.error('正在验证身份...'); return; }
+    setFavoriteLoading(true);
+    try {
+      if (isFavorite) {
+        const res = await api.removeFavorite(stall.id);
+        if (res.success) {
+          setIsFavorite(false);
+          toast.success('已取消收藏');
+        } else {
+          toast.error(res.message || '取消收藏失败');
+        }
+      } else {
+        const res = await api.addFavorite(stall.id);
+        if (res.success) {
+          setIsFavorite(true);
+          toast.success('已添加收藏');
+        } else {
+          toast.error(res.message || '添加收藏失败');
+        }
+      }
+    } catch (error) {
+      console.error('收藏操作失败:', error);
+      toast.error('网络错误，请重试');
+    } finally {
+      setFavoriteLoading(false);
+    }
+  };
+
   const handleRecommendDish = async (dishId: string) => {
-    if (!isAuthenticated) { toast.error('请先登录'); return; }
+    if (isAuthenticated !== true) { toast.error('请先登录'); return; }
     const res = await api.recommendDish(dishId);
     if (res.success) {
       setDishes(prev => prev.map(d => d.id === dishId ? res.data : d));
@@ -83,7 +118,7 @@ export default function StallDetail({ stall, onBack, onNavigate }: Props) {
 
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isAuthenticated) { toast.error('请先登录再发表评价'); return; }
+    if (isAuthenticated !== true) { toast.error('请先登录再发表评价'); return; }
     setSubmitting(true);
     try {
       const res = await api.createReview(stall.id, { rating: reviewRating, content: reviewContent, tags: reviewTags });
@@ -461,6 +496,20 @@ export default function StallDetail({ stall, onBack, onNavigate }: Props) {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                   </svg>
                   开始导航
+                </button>
+                <button
+                  onClick={handleToggleFavorite}
+                  disabled={favoriteLoading}
+                  className={`w-full font-semibold py-3 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 ${
+                    isFavorite
+                      ? 'bg-red-500 text-white hover:bg-red-600'
+                      : 'bg-card text-foreground border border-border hover:border-red-500 hover:text-red-500'
+                  }`}
+                >
+                  <svg className="w-4 h-4" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                  </svg>
+                  {favoriteLoading ? '处理中...' : isFavorite ? '已收藏' : '收藏'}
                 </button>
                 <button
                   onClick={() => setActiveTab('reviews')}

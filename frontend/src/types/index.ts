@@ -121,7 +121,7 @@ export interface ApiResponse<T> {
 // ============================================
 export type SortOption = 'distance' | 'rating' | 'price';
 export type SpiceLevel = 'none' | 'mild' | 'medium' | 'hot' | 'extra_hot';
-export type AppView = 'home' | 'detail' | 'map' | 'reviews' | 'preferences' | 'owner';
+export type AppView = 'home' | 'detail' | 'map' | 'reviews' | 'preferences' | 'owner' | 'admin-photos' | 'favorites';
 
 export interface StallFilters {
   search: string;

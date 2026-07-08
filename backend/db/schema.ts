@@ -166,8 +166,8 @@ export const reviews = pgTable('Reviews', {
   userId: text('user_id').notNull(),
   rating: integer('rating').notNull(),
   content: text('content'),
-  tags: text('tags').array(),
-  photos: text('photos').array(),
+  tags: text('tags'),
+  photos: text('photos'),
   likes: integer('likes').notNull().default(0),
   isPinned: boolean('is_pinned').notNull().default(false),
   ownerReply: text('owner_reply'),
@@ -176,7 +176,7 @@ export const reviews = pgTable('Reviews', {
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
 
-export const insertReviewSchema = createInsertSchema(reviews, {
+export const insertReviewSchema = z.object({
   rating: z.coerce.number().int().min(1).max(5),
   content: z.string().optional(),
   tags: z.array(z.string()).optional(),
@@ -214,6 +214,21 @@ export const updateUserPreferenceSchema = insertUserPreferenceSchema.partial();
 
 export type UserPreference = typeof userPreferences.$inferSelect;
 export type InsertUserPreference = typeof userPreferences.$inferInsert;
+
+// ============================================
+// User Favorites Table
+// ============================================
+export const userFavorites = pgTable('UserFavorites', {
+  id: text('id').primaryKey().default(sql`gen_random_uuid()`).notNull(),
+  userId: text('user_id').notNull(),
+  stallId: text('stall_id').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const insertUserFavoriteSchema = createInsertSchema(userFavorites);
+
+export type UserFavorite = typeof userFavorites.$inferSelect;
+export type InsertUserFavorite = typeof userFavorites.$inferInsert;
 
 // ============================================
 // Uploads Table

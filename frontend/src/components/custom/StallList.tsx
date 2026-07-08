@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 import type { Stall, Canteen, StallFilters, SortOption } from '../../types';
 import * as api from '../../lib/api';
+import { useAuth } from '../../contexts/AuthContext';
 
 const SPICE_LABELS: Record<string, string> = {
   none: '不辣',
@@ -43,6 +44,7 @@ const StarRating = ({ rating }: { rating: number }) => {
 };
 
 export default function StallList({ onSelectStall, preferences, onEditPreferences }: Props) {
+  const { isAuthenticated } = useAuth();
   const [stalls, setStalls] = useState<Stall[]>([]);
   const [canteens, setCanteens] = useState<Canteen[]>([]);
   const [loading, setLoading] = useState(true);
@@ -58,23 +60,19 @@ export default function StallList({ onSelectStall, preferences, onEditPreference
     canteenId: '',
   });
   const [showMoreFilters, setShowMoreFilters] = useState(false);
-  const [favorites, setFavorites] = useState<Set<string>>(() => {
-    try { return new Set(JSON.parse(localStorage.getItem('favorites') || '[]')); } catch { return new Set(); }
-  });
+  const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [currentTime, setCurrentTime] = useState<string>(() => {
     return new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
   });
   const [isPeakHour, setIsPeakHour] = useState<boolean>(() => {
     const now = new Date();
     const hour = now.getHours();
-    const minute = now.getMinutes();
-    return hour === 8 || (hour === 12) || (hour === 17 && minute >= 30);
+    return hour === 8 || hour === 12 || hour === 17;
   });
   const [peakLevel, setPeakLevel] = useState<number>(() => {
     const now = new Date();
     const hour = now.getHours();
-    const minute = now.getMinutes();
-    if (hour === 8 || (hour === 12) || (hour === 17 && minute >= 30)) {
+    if (hour === 8 || hour === 12 || hour === 17) {
       return 100;
     } else {
       return 40;
@@ -111,8 +109,7 @@ export default function StallList({ onSelectStall, preferences, onEditPreference
       const now = new Date();
       setCurrentTime(now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }));
       const hour = now.getHours();
-      const minute = now.getMinutes();
-      const isPeak = hour === 8 || (hour === 12) || (hour === 17 && minute >= 30);
+      const isPeak = hour === 8 || hour === 12 || hour === 17;
       setIsPeakHour(isPeak);
       setPeakLevel(isPeak ? 100 : 40);
     }, 1000);
@@ -156,13 +153,43 @@ export default function StallList({ onSelectStall, preferences, onEditPreference
     fetchStalls(newFilters);
   };
 
-  const toggleFavorite = (stallId: string, e: React.MouseEvent) => {
+  useEffect(() => {
+    if (!preferences) {
+      api.getUserFavoriteIds().then(r => {
+        if (r.success) {
+          setFavorites(new Set(r.data));
+        }
+      });
+    }
+  }, [preferences]);
+
+  const toggleFavorite = async (stallId: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (isAuthenticated !== true) {
+      toast.error('请先登录');
+      return;
+    }
+    
     const newFavs = new Set(favorites);
-    if (newFavs.has(stallId)) { newFavs.delete(stallId); toast.info('已取消收藏'); }
-    else { newFavs.add(stallId); toast.success('已收藏'); }
-    setFavorites(newFavs);
-    localStorage.setItem('favorites', JSON.stringify([...newFavs]));
+    if (newFavs.has(stallId)) {
+      const res = await api.removeFavorite(stallId);
+      if (res.success) {
+        newFavs.delete(stallId);
+        setFavorites(newFavs);
+        toast.info('已取消收藏');
+      } else {
+        toast.error('操作失败');
+      }
+    } else {
+      const res = await api.addFavorite(stallId);
+      if (res.success) {
+        newFavs.add(stallId);
+        setFavorites(newFavs);
+        toast.success('已收藏');
+      } else {
+        toast.error('操作失败');
+      }
+    }
   };
 
   const matchesPreference = (stall: Stall) => {

@@ -11,11 +11,12 @@ import { errorHandler } from './middleware/errorHandler';
 async function start(): Promise<void> {
   await connectDatabase();
 
-  const [{ default: uploadRoutes }, { default: authRoutes }, { default: stallRoutes }] =
+  const [{ default: uploadRoutes }, { default: authRoutes }, { default: stallRoutes }, { default: adminRoutes }] =
     await Promise.all([
       import('./routes/upload'),
       import('./routes/auth'),
       import('./routes/stalls'),
+      import('./routes/admin'),
     ]);
 
   const app = express();
@@ -52,6 +53,7 @@ async function start(): Promise<void> {
   app.use('/api/auth', authRoutes);
   app.use('/api/upload', uploadRoutes);
   app.use('/api/stalls', stallRoutes);
+  app.use('/api/admin', adminRoutes);
 
   app.get('*', (_req, res) => {
     res.sendFile(path.join(REACT_BUILD_FOLDER, 'index.html'));

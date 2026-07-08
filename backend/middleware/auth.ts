@@ -59,6 +59,19 @@ export function authenticateJWT(
   )(req, res, next);
 }
 
+// Middleware for routes that require admin role
+export function requireAdmin(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  const user = (req as AuthRequest).user;
+  if (!user || user.role !== 'admin') {
+    return next(new AppError('Admin privileges required', 403));
+  }
+  next();
+}
+
 // Middleware for login and signup
 export function authenticateLocal(
   req: Request,

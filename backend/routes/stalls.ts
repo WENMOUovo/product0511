@@ -13,14 +13,21 @@ import {
   incrementDishRecommend,
   getStallReviews,
   getUserReviews,
-  createReview,
   likeReview,
   replyToReview,
   pinReview,
   getUserPreferences,
   upsertUserPreferences,
+  getUserFavorites,
+  getUserFavoriteStallIds,
+  addFavorite,
+  removeFavorite,
+  updateStallRating,
 } from '../repositories/stalls';
 import { insertReviewSchema, insertUserPreferenceSchema, updateUserPreferenceSchema } from '../db/schema';
+import { db, sqliteDb, currentDbType, generateUUID } from '../db';
+import { eq, sql } from 'drizzle-orm';
+import { reviews } from '../db/schema';
 
 const router = Router();
 
@@ -175,9 +182,36 @@ router.post('/:id/reviews', authenticateJWT, async (req, res) => {
     const id = req.params.id as string;
     const user = (req as any).user;
     const validated = insertReviewSchema.parse(req.body);
-    const review = await createReview({ ...validated, stallId: id, userId: user.id as string });
-    res.json({ success: true, data: review });
+    
+    const reviewId = generateUUID();
+    const tagsJson = validated.tags ? JSON.stringify(validated.tags) : null;
+    const photosJson = validated.photos ? JSON.stringify(validated.photos) : null;
+    const createdAt = new Date().toISOString();
+    
+    if (currentDbType === 'sqlite' && sqliteDb) {
+      sqliteDb.prepare(
+        `INSERT INTO "Reviews" ("id", "stall_id", "user_id", "rating", "content", "tags", "photos", "likes", "is_pinned", "created_at", "updated_at") 
+         VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?)`
+      ).run(reviewId, id, user.id, validated.rating, validated.content || null, tagsJson, photosJson, createdAt, createdAt);
+      
+      const inserted = await db.select().from(reviews).where(eq(reviews.id, reviewId));
+      await updateStallRating(id);
+      res.json({ success: true, data: inserted[0] });
+    } else {
+      const result = await db.insert(reviews).values({
+        id: reviewId,
+        stallId: id,
+        userId: user.id as string,
+        rating: validated.rating,
+        content: validated.content,
+        tags: tagsJson,
+        photos: photosJson,
+      }).returning();
+      await updateStallRating(id);
+      res.json({ success: true, data: result[0] });
+    }
   } catch (err: any) {
+    console.error('Error creating review:', err.message, err.stack);
     if (err.name === 'ZodError') {
       return res.status(400).json({ success: false, message: err.errors[0]?.message || 'Validation error' });
     }
@@ -254,6 +288,51 @@ router.put('/user/preferences', authenticateJWT, async (req, res) => {
       return res.status(400).json({ success: false, message: err.errors[0]?.message || 'Validation error' });
     }
     res.status(500).json({ success: false, message: 'Failed to save preferences' });
+  }
+});
+
+// ============================================
+// User Favorites
+// ============================================
+router.get('/user/favorites', authenticateJWT, async (req, res) => {
+  try {
+    const user = (req as any).user;
+    const favorites = await getUserFavorites(user.id);
+    res.json({ success: true, data: favorites });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Failed to fetch favorites' });
+  }
+});
+
+router.get('/user/favorites/ids', authenticateJWT, async (req, res) => {
+  try {
+    const user = (req as any).user;
+    const favoriteIds = await getUserFavoriteStallIds(user.id);
+    res.json({ success: true, data: favoriteIds });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Failed to fetch favorite IDs' });
+  }
+});
+
+router.post('/user/favorites/:stallId', authenticateJWT, async (req, res) => {
+  try {
+    const user = (req as any).user;
+    const stallId = req.params.stallId as string;
+    const favorite = await addFavorite(user.id, stallId);
+    res.json({ success: true, data: favorite });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Failed to add favorite' });
+  }
+});
+
+router.delete('/user/favorites/:stallId', authenticateJWT, async (req, res) => {
+  try {
+    const user = (req as any).user;
+    const stallId = req.params.stallId as string;
+    const success = await removeFavorite(user.id, stallId);
+    res.json({ success, data: null });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Failed to remove favorite' });
   }
 });
 
